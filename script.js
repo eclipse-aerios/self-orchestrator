@@ -74,7 +74,8 @@ const postRuleSchema = {
     'type': 'object',
     'properties': {
         'name': {
-            'type': 'string'
+            'type': 'string',
+            'pattern': '^[^/]*$'
         },
         'conditions': {
             'type': 'object',
@@ -129,7 +130,8 @@ const putRuleSchema = {
     'type': 'object',
     'properties': {
         'name': {
-            'type': 'string'
+            'type': 'string',
+            'pattern': '^[^/]*$'
         },
         'conditions': {
             'type': 'object',
@@ -258,10 +260,10 @@ app.post('/data', async (req, res) => {
                 engine.addFact(dataFactJSON.name, dataFactJSON.value);
 
                 try {
-                    fs.writeFileSync('./facts/' + dataFactJSON.name + '.json', JSON.stringify(dataFactJSON));
+                    fs.writeFileSync('./facts/' + dataFactJSON.name.replaceAll('/', '') + '.json', JSON.stringify(dataFactJSON));
                 } catch (error) {
-                    if (index !== -1) console.error(new Date().toISOString().substring(0, 19) + ' - An error occurred while trying to update the fact file ' + dataFactJSON.name + '.json.');
-                    else console.error(new Date().toISOString().substring(0, 19) + ' - An error occurred while trying to create the fact file ' + dataFactJSON.name + '.json.');
+                    if (index !== -1) console.error(new Date().toISOString().substring(0, 19) + ' - An error occurred while trying to update the fact file ' + dataFactJSON.name.replaceAll('/', '') + '.json.');
+                    else console.error(new Date().toISOString().substring(0, 19) + ' - An error occurred while trying to create the fact file ' + dataFactJSON.name.replaceAll('/', '') + '.json.');
                 }
             }
         });
@@ -304,14 +306,14 @@ app.post('/data', async (req, res) => {
                 });
 
                 events.forEach((event) => {
-                    axios.post('http://' + process.env.AERIOS_EAT_URL + '/async-function/' + event.params.message, {
+                    axios.post('http://' + process.env.AEROS_EAT_URL + '/async-function/' + event.params.message, {
                         infrastructureElementId: infrastructureElementId
                     }).catch((error) => {
                         console.log(new Date().toISOString().substring(0, 19) + ' - An error occurred while trying to send the alert to the EAT.');
                     });
 
-                    if (process.env.AERIOS_IOTA === 'true') {
-                        axios.post('http://' + process.env.AERIOS_IOTA_URL + '/upload?node=' + process.env.AERIOS_IOTA_NODE, {
+                    if (process.env.AEROS_IOTA === 'true') {
+                        axios.post('http://' + process.env.AEROS_IOTA_URL + '/upload?node=' + process.env.AEROS_IOTA_NODE, {
                             tag: 'self-orchestrator',
                             message: {
                                 infrastructureElementId: infrastructureElementId,
@@ -339,13 +341,13 @@ app.post('/alert', (req, res) => {
 
             if ('additionalParameters' in req.body) eatJson.additionalParameters = req.body.additionalParameters;
 
-            axios.post('http://' + process.env.AERIOS_EAT_URL + '/async-function/' + req.body.errorCode, eatJson)
+            axios.post('http://' + process.env.AEROS_EAT_URL + '/async-function/' + req.body.errorCode, eatJson)
             .catch((error) => {
                 console.log(new Date().toISOString().substring(0, 19) + ' - An error occurred while trying to send the alert to the EAT.');
             });
 
-            if (process.env.AERIOS_IOTA === 'true') {
-                axios.post('http://' + process.env.AERIOS_IOTA_URL + '/upload?node=' + process.env.AERIOS_IOTA_NODE, {
+            if (process.env.AEROS_IOTA === 'true') {
+                axios.post('http://' + process.env.AEROS_IOTA_URL + '/upload?node=' + process.env.AEROS_IOTA_NODE, {
                     tag: 'self-orchestrator',
                     message: {
                         infrastructureElementId: infrastructureElementId,

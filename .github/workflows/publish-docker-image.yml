@@ -9,7 +9,7 @@ on:
 
 env:
   IMAGE_NAME: eclipseaerios/self-orchestrator
-  VERSION: 1.2.0
+  VERSION: 1.2.1
 
 jobs:
   build-and-push:
